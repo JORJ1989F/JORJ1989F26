@@ -1,9 +1,11 @@
-# JORJ1989F26: Chonk & Slim Beta
+# Chonk & Slim vs. the Baddies Beta
 
-**Chonk & Slim vs. the Baddies Beta** is being built here: a new 4K 3D version of the game. It is not finished yet, so it is not in the library.
+**Play:** https://jorj1989f.github.io/JORJ1989F26/games/chonk-and-slim-beta/
 
-Work in progress is on the `chonk-and-slim-beta-work` branch. The finished game goes on `main`, in `games/chonk-and-slim-beta/`. The version to play until then is [the original](https://jorj1989f.github.io/JORJ1989F05/games/chonk-and-slim/).
+A rebuilt Beta (version 0.9) of *Chonk & Slim vs. the Baddies*. The original game is unchanged, in JORJ1989F05.
 
-Part of [J@ck's Projects](https://jorj1989f.github.io/JORJ1989F10/).
+The Beta has its own save. On first start it copies your progress from the original and leaves the original's save alone.
+
+Still being improved: menus, settings, the graphics chooser, characters and sound.
 
 Produced by Jack Orville Rose Jr
