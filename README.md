@@ -21,3 +21,11 @@ A plush typing game, version 0.9. The wind has blown the letters off every sign 
 - Keyboard, touch and controller. Quick to 4K Ultra
 
 Produced by Jack Orville Rose Jr
+
+## Seamrippers Plush Generator
+
+**Open:** https://jorj1989f.github.io/JORJ1989F26/games/plush-generator/
+
+Sew your own plush in the style of the Seamrippers cast: mix ears, faces, tails, colors, fur and clothes, keep them in a toy box, and save a picture or recipe. `src/build.sh` rebuilds the page (needs esbuild and Python).
+
+Produced by Jack Orville Rose Jr

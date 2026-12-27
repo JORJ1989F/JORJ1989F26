@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="Produced by Jack Orville Rose Jr."><title>Seamrippers Plush Generator</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font:15px/1.4 system-ui,sans-serif;background:#f3e7d3;color:#3a2a1e}
+header{padding:14px 18px 6px}h1{margin:0;font:800 26px/1.1 "Trebuchet MS",system-ui,sans-serif;color:#a5362f}header p{margin:2px 0 0;font-size:13px;opacity:.75}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:8px 18px 18px;max-width:1180px;margin:auto}
+#stage{position:relative;height:min(68vh,660px);min-height:420px;border-radius:22px;background:radial-gradient(120% 90% at 50% 30%,#fff8ea,#e3c9a3);border:3px dashed #b98d62;overflow:hidden}
+#view{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}#busy{position:absolute;inset:auto 0 16px;text-align:center;font-weight:700}
+.card,aside{background:#fffaf0;border:1px solid #dcc3a0;border-radius:18px;padding:14px}
+#name{width:100%;font:800 24px "Trebuchet MS",system-ui,sans-serif;border:0;border-bottom:2px dashed #c9a878;background:none;color:inherit}
+#kind{font-weight:700;margin-top:6px}#sew{font-size:13px;opacity:.7}#bio{margin:6px 0 10px;font-style:italic}
+.row{display:grid;grid-template-columns:70px 1fr 36px;gap:8px;align-items:center;margin:5px 0}
+select,button{font:inherit;color:inherit;border:1px solid #c9a878;border-radius:10px;background:#fff;padding:7px 10px;min-height:36px}button{cursor:pointer}
+.lock{padding:0}.lock[aria-pressed=true]{background:#a5362f;color:#fff}
+#new{width:100%;font-size:19px;font-weight:800;background:#a5362f;color:#fff;border:0;padding:12px;margin:10px 0 8px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.btns button{flex:1 1 90px}
+section{padding:0 18px 30px;max-width:1180px;margin:auto}#box{display:flex;flex-wrap:wrap;gap:10px}figure{margin:0;width:112px;position:relative;text-align:center;font-size:13px}.pick{padding:0;width:112px;height:112px}.pick img{width:100%;height:100%}.del{position:absolute;top:-6px;right:-6px;width:28px;min-height:28px;height:28px;padding:0;border-radius:50%}
+@media(max-width:780px){main{grid-template-columns:1fr}#stage{height:56vh;min-height:340px}}
+</style></head><body>
+<header><h1>Seamrippers Plush Generator</h1><p>Drag to turn. Tap the plush for a wave.</p></header>
+<main><div><div id="stage"><canvas id="view" aria-label="Your plush"></canvas><div id="busy" hidden>Stitching…</div></div>
+<div class="btns"><button id="keep">Keep in toy box</button><button id="png">Save picture</button><button id="json">Save recipe</button><button id="spin">Stop turning</button></div></div>
+<aside><input id="name" aria-label="Plush name" maxlength="40"><div id="kind"></div><div id="sew"></div><div id="bio"></div><button id="new">Sew a new plush</button><div id="fields"></div><div class="btns"><button id="recolor">New clothing colours</button></div></aside></main>
+<section><h2>Toy box</h2><p id="empty">Nothing kept yet.</p><div id="box"></div></section>
+<footer style="text-align:center;font-size:12px;opacity:.7;padding:0 0 18px">Produced by Jack Orville Rose Jr. · three.js (MIT) · fabric photos CC0</footer>
+<script>/*APP*/</script></body></html>
