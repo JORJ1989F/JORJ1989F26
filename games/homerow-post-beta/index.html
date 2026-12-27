@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- Homerow Post Beta - Produced by Jack Orville Rose Jr -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Homerow Post Beta</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="author" content="Jack Orville Rose Jr">
+<meta name="description" content="A plush typing game. The wind has blown the letters off every sign in town. Learn to type them back. Produced by Jack Orville Rose Jr.">
+<meta name="theme-color" content="#17594f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Homerow Post">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="art/icon.png">
+<link rel="apple-touch-icon" href="art/icon.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="Homerow Post"></canvas>
+<div id="stage"><div id="tags"></div><div id="hud"></div><div id="say"></div><div id="cap"></div></div>
+<div id="logo" class="off"><div class="caps"></div><div class="strip"><b>POST</b><em>Beta</em></div></div>
+<div id="ui"></div>
+<div id="osk"></div>
+<div id="bar"></div>
+<div id="edge"></div>
+<div id="toast"></div>
+<div id="fps"></div>
+<div id="wipe" class="shut"><i></i><i></i></div>
+<div id="boot">
+  <div class="b-l"><div class="caps"></div><div class="strip"><b>POST</b><em>Beta</em></div><p id="b-note"></p></div>
+  <div class="b-r"><h1 id="b-h">How should it look?</h1><div id="b-list"></div><div id="b-load"><b id="b-msg">Sorting the post</b><s><u></u></s><button id="b-back">Choose again</button></div></div>
+</div>
+<script type="module" src="js/boot.js"></script>
+<noscript>Homerow Post needs JavaScript switched on.</noscript>
+</body>
+</html>

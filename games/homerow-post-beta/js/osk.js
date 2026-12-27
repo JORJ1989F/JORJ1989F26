@@ -1,0 +1,24 @@
+// Homerow Post Beta - Produced by Jack Orville Rose Jr
+// The keyboard on the glass: for thumbs, for a controller, and as a small map of which finger goes where.
+import { FINGERS,CH,KEYS,shiftFor } from './layout.js';
+import { S } from './store.js';
+const ROWS=[["1234567890-=",'!@#$%^&*()_+'],["qwertyuiop",'QWERTYUIOP'],["asdfghjkl;'",'ASDFGHJKL:"'],["zxcvbnm,./",'ZXCVBNM<>?']];
+export class Osk{
+  constructor(G){ this.G=G; this.el=document.getElementById('osk'); this.shift=0; this.cur=[2,3]; this.num=0; this.mode=''; this.want=null; this.set=null; this.build(); }
+  build(){ const e=this.el; e.innerHTML=''; this.k=[]; ROWS.forEach(([lo,up],r)=>{ const row=document.createElement('div');row.className='kr'; const line=[]; const put=(o,c)=>{const d=document.createElement('div');d.className='ok '+(c||'');d._o=o;d.textContent=o.t||o.lo;d.style.setProperty('--c',o.f===undefined?'#efe3c8':FINGERS[o.f].c);row.append(d);line.push(d);return d;}; const sh=()=>put({t:'Shift',a:'shift',id:'S'+r+line.length},'sh'); const er=()=>put({t:'Erase',a:'erase'},'sh'),pa=()=>put({t:'Pause',a:'pause'},'sh'); if(r===3){S.oskFlip?er():sh();} [...lo].forEach((c,i)=>{ if(S.oskSplit&&i===5){const g=document.createElement('div');g.className='gap';row.append(g);} put({lo:c,up:up[i],f:CH[c].key.f}); }); if(r===3){S.oskFlip?sh():er();} e.append(row); this.k.push(line); }); const row=document.createElement('div');row.className='kr';const line=[];for(const o of (S.oskFlip?[{t:'Pause',a:'pause'},{t:'Space',lo:' ',up:' ',f:8,sp:1},{t:'Shift',a:'shift'}]:[{t:'Shift',a:'shift'},{t:'Space',lo:' ',up:' ',f:8,sp:1},{t:'Pause',a:'pause'}])){const d=document.createElement('div');d.className='ok '+(o.sp?'sp':'sh');d._o=o;d.textContent=o.t;d.style.setProperty('--c',o.f===undefined?'#efe3c8':FINGERS[o.f].c);row.append(d);line.push(d);}e.append(row);this.k.push(line); this.all=this.k.flat();
+    e.onpointerdown=ev=>{ const d=ev.target.closest('.ok'); if(!d)return; ev.preventDefault(); this.hit(d); }; this.style(); this.paint(); }
+  style(){ const r=document.documentElement; this.el.style.setProperty('--fade',S.oskFade/100); this.el.style.setProperty('--lift',S.oskLift+'px'); const land=innerWidth>innerHeight; const h=Math.max(land?34:44,Math.min(land?innerHeight*.094:innerHeight*.062,64))*S.oskSize/100; this.el.style.setProperty('--kh',h+'px'); r.classList.toggle('nocol',!S.colours); }
+  // full keyboard for touch and controllers, small map for everyone else
+  show(m){ if(this.mode===m)return this.fit(); this.mode=m; this.el.className=(m==='full'?'in':m==='mini'?'in mini':'')+(this.num?'':' nonum'); document.body.classList.toggle('osk',m==='full'); this.fit(); }
+  fit(){ this.style(); const h=this.mode==='full'?this.el.offsetHeight+S.oskLift:0; document.documentElement.style.setProperty('--oskh',h+'px'); this.h=h; if(this.G.view)this.G.view.cover=h; if(this.G.play)this.G.play.dr=null; }
+  digits(on){ this.num=on; this.el.classList.toggle('nonum',!on); this.fit(); }
+  hit(d){ const o=d._o; d.classList.add('dn'); setTimeout(()=>d.classList.remove('dn'),110); if(o.a==='shift'){this.shift=this.shift?0:1;this.label();return;} if(o.a){this.G.act(o.a);return;} const c=this.shift?o.up:o.lo; if(this.shift){this.shift=0;this.label();} this.G.char(c); }
+  label(){ for(const d of this.all){const o=d._o;if(o.lo&&!o.t)d.textContent=this.shift?o.up:o.lo;if(o.a==='shift')d.classList.toggle('dn',!!this.shift);} }
+  next(ch,known){ this.want=ch; if(ch!=null&&CH[ch]?.key.r===0&&!this.num)this.digits(1); if(known!==undefined)this.set=known; if(this.mode)this.paint(); }
+  paint(){ const w=this.want!=null?CH[this.want]:null; const need=w&&w.shift&&!this.shift; const pad=this.G.inp?.mode==='pad'&&this.mode==='full'; this.all.forEach(d=>{const o=d._o; const me=w&&o.lo===w.key.k; d.classList.toggle('nx',!!(this.mode==='full'&&need?o.a==='shift':me)||!!(this.mode==='mini'&&need&&o.a==='shift')); d.classList.toggle('dim',!!(this.set&&o.lo&&!this.set.has(o.lo)&&!this.set.has(o.up)&&!me)); d.classList.toggle('cu',pad&&d===this.at());}); }
+  at(){ const r=this.k[this.cur[0]]; return r[Math.max(0,Math.min(r.length-1,this.cur[1]))]; }
+  move(a){ this.mv(a); if(!this.num&&this.cur[0]===0)this.mv(a==='up'?'up':'down'); }
+  mv(a){ const d=this.at().getBoundingClientRect(),cx=d.left+d.width/2; if(a==='left'||a==='right'){const r=this.k[this.cur[0]];this.cur[1]=(this.cur[1]+(a==='left'?-1:1)+r.length)%r.length;} else { this.cur[0]=(this.cur[0]+(a==='up'?-1:1)+this.k.length)%this.k.length; const r=this.k[this.cur[0]]; let b=0,bd=1e9; r.forEach((q,i)=>{const z=q.getBoundingClientRect(),x=Math.abs(z.left+z.width/2-cx);if(x<bd){bd=x;b=i;}}); this.cur[1]=b; } this.paint(); }
+  snap(){ const w=this.want!=null?CH[this.want]:null; if(!w)return; const need=w.shift&&!this.shift; this.k.forEach((r,i)=>r.forEach((d,j)=>{const o=d._o; if(need?o.a==='shift':o.lo===w.key.k)this.cur=[i,j];})); this.paint(); }
+  press(){ this.hit(this.at()); this.paint(); }
+}

@@ -9,3 +9,15 @@ The Beta has its own save. On first start it copies your progress from the origi
 Still being improved: menus, settings, the graphics chooser, characters and sound.
 
 Produced by Jack Orville Rose Jr
+
+## Homerow Post Beta
+
+**Play:** https://jorj1989f.github.io/JORJ1989F26/games/homerow-post-beta/
+
+A plush typing game, version 0.9. The wind has blown the letters off every sign in town, and Ms. Clementine Thimble, a red panda, teaches you to type them back.
+
+- 24 lessons, from F and J to the whole keyboard, each with a short show to watch
+- Six typing mini-games, practice, speed tests and a record of every key
+- Keyboard, touch and controller. Quick to 4K Ultra
+
+Produced by Jack Orville Rose Jr

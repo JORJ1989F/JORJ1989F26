@@ -1,0 +1,15 @@
+Homerow Post Beta
+Produced by Jack Orville Rose Jr
+
+Everything here was made for this game except the items below: the town, characters, materials, music, sound effects,
+voices, lessons, letters and jokes are all drawn, composed or written for it. It loads nothing from other servers.
+
+three.js r170        MIT                          vendor/LICENSE-three.txt
+Alfa Slab One        SIL Open Font License 1.1    fonts/LICENSE-alfa-slab-one.txt
+Zilla Slab           SIL Open Font License 1.1    fonts/LICENSE-zilla-slab.txt
+Courier Prime        SIL Open Font License 1.1    fonts/LICENSE-courier-prime.txt
+
+The plush sculptor, fur and picture code grew out of the kit in Seamrippers Beta (JORJ1989F22), also by Jack Orville Rose Jr.
+It is this game's own copy, so changing it changes no other game.
+
+No art, text, characters, names or sound from any other typing program are used.
