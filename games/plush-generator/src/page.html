@@ -15,11 +15,24 @@ select,button{font:inherit;color:inherit;border:1px solid #c9a878;border-radius:
 .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.btns button{flex:1 1 90px}
 section{padding:0 18px 30px;max-width:1180px;margin:auto}#box{display:flex;flex-wrap:wrap;gap:10px}figure{margin:0;width:112px;position:relative;text-align:center;font-size:13px}.pick{padding:0;width:112px;height:112px}.pick img{width:100%;height:100%}.del{position:absolute;top:-6px;right:-6px;width:28px;min-height:28px;height:28px;padding:0;border-radius:50%}
 @media(max-width:780px){main{grid-template-columns:1fr}#stage{height:56vh;min-height:340px}}
+.panel{margin-top:12px}.panel h2{margin:0 0 4px;font-size:17px}#scrub{width:100%;margin-top:10px}#status{margin:8px 0 0;font-weight:700}.note{margin:4px 0 0;font-size:12px;opacity:.7}
+#oops{position:absolute;inset:auto 12px 12px;background:#fff;border:2px solid #a5362f;border-radius:12px;padding:10px;font-weight:700}
 </style></head><body>
 <header><h1>Seamrippers Plush Generator</h1><p>Drag to turn. Tap the plush for a wave.</p></header>
-<main><div><div id="stage"><canvas id="view" aria-label="Your plush"></canvas><div id="busy" hidden>Stitching…</div></div>
-<div class="btns"><button id="keep">Keep in toy box</button><button id="png">Save picture</button><button id="json">Save recipe</button><button id="spin">Stop turning</button></div></div>
+<main><div><div id="stage"><canvas id="view" aria-label="Your plush"></canvas><div id="busy">Stitching… the first plush can take a little while.</div><div id="oops" hidden role="alert"></div></div>
+<div class="btns"><button id="keep">Keep in toy box</button><button id="png">Save picture</button><button id="json">Save recipe</button><button id="spin">Stop turning</button></div>
+<div class="card panel"><h2>Animations</h2><div class="btns"><select id="anim" aria-label="Animation"></select><button id="play">Pause</button></div><input id="scrub" type="range" min="0" max="1" step="0.01" value="0" aria-label="Pose within the animation"></div>
+<div class="card panel"><h2>Export</h2><div class="btns"><button id="glb">Godot model (.glb, rigged + animations)</button><button id="objone">This pose (.obj)</button></div>
+<div class="btns"><select id="which" aria-label="Which animations"><option value="all">All animations</option><option value="one">Shown animation only</option></select><select id="count" aria-label="Poses per animation"><option value="4">4 poses each</option><option value="8">8 poses each</option><option value="1">1 pose each</option></select></div>
+<div class="btns"><button id="jpgs">Pose pictures (.jpg, 4 views)</button><button id="models">Pose models (.obj + .glb)</button></div><p id="status" role="status"></p><p class="note">Models carry the shape and colors. The strand fur is drawn live on this page only.</p></div></div>
 <aside><input id="name" aria-label="Plush name" maxlength="40"><div id="kind"></div><div id="sew"></div><div id="bio"></div><button id="new">Sew a new plush</button><div id="fields"></div><div class="btns"><button id="recolor">New clothing colours</button></div></aside></main>
 <section><h2>Toy box</h2><p id="empty">Nothing kept yet.</p><div id="box"></div></section>
 <footer style="text-align:center;font-size:12px;opacity:.7;padding:0 0 18px">Produced by Jack Orville Rose Jr. · three.js (MIT) · fabric photos CC0</footer>
+<noscript><p style="text-align:center">This page needs JavaScript.</p></noscript>
+<script>
+/* if anything goes wrong, say so on the page instead of leaving it blank */
+function oops(t){var o=document.getElementById('oops');o.hidden=false;o.textContent='Something went wrong: '+t+' (please send this line to whoever made the page)';document.getElementById('busy').hidden=true;}
+addEventListener('error',function(e){oops(e.message||'a file did not load');});
+addEventListener('unhandledrejection',function(e){oops(String(e.reason));});
+</script>
 <script>/*APP*/</script></body></html>

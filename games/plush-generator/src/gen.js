@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { LOOK, Plush, forget, FUR, FURS } from './plush.js';
 import { Tex } from './tex.js';
+import { ANIMS, pose } from './anim.js';
+import * as X from './export.js';
 const $=s=>document.querySelector(s);
 const e=(b,p,r,c,k=.05)=>({t:'e',b,p,r,c,k}), c=(b,a,q,ra,rb,col,k=.045,fz=1)=>({t:'c',b,a,q,ra,rb,c:col,k,fz});
 const both=f=>[f(1,'L'),f(-1,'R')].flat();
@@ -95,7 +97,14 @@ function look(o){ const [,m,l,d]=PALS[o.pal]||PALS[0]; const C={m,l,d,p:'#e6a9a4
   if(o.neck!=='none')L.wear.push([o.neck,o.c1,o.c2]); if(o.hat!=='none')L.wear.push([o.hat,o.c3,o.c4]); return L; }
 
 // ---- the stage
-const canvas=$('#view'); const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
+const canvas=$('#view'); let busy=false;
+let renderer;
+try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true}); }
+catch(err){ oops('this browser could not start 3D graphics (WebGL). Turn on hardware acceleration, or try another browser.'); throw err; }
+// a graphics chip that cannot draw the strand fur still gets a smooth plush
+let smooth=false; renderer.debug.onShaderError=()=>{ smooth=true; };
+function fallback(){ if(!smooth||!rig)return; rig.fur.visible=false; rig.sh.material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}); }
+canvas.addEventListener('webglcontextlost',()=>oops('the graphics chip stopped. Reload the page.'));
 renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05; renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,40);
 { const es=new THREE.Scene(); es.add(new THREE.Mesh(new THREE.SphereGeometry(20,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float y=normalize(p).y;vec3 c=mix(vec3(.45,.30,.20),vec3(.95,.82,.66),smoothstep(-.4,.1,y));c=mix(c,vec3(.62,.74,.95),smoothstep(.15,.9,y));c+=vec3(2.2,1.9,1.5)*pow(max(dot(normalize(p),normalize(vec3(.6,.6,.6))),0.),24.);gl_FragColor=vec4(c,1.);}'})));
@@ -105,16 +114,16 @@ const floor=new THREE.Mesh(new THREE.CircleGeometry(1.4,64),new THREE.ShadowMate
 const tex=new Tex(renderer,512,1);
 let rig=null,yaw=0,drag=null,spin=true,wave=0;
 FUR.density=130;
-function build(){ LOOK.gen=()=>look(R); forget('gen'); if(rig){scene.remove(rig.root);rig.dispose();} rig=new Plush('gen',tex,{}); rig.boardG.visible=false; rig.kr.visible=false; rig.yaw=0; scene.add(rig.root); wave=performance.now(); frameIt(); }
-function pose(t){ const B=rig.B; const a=Math.sin(t*2)*.04; B.armL.rotation.set(0,0,-.3+a); B.armR.rotation.set(0,0,.3-a); B.foreL.rotation.set(0,0,-.12); B.foreR.rotation.set(0,0,.12); B.head.rotation.set(0,Math.sin(t*.7)*.2,Math.sin(t*.9)*.04); B.head.scale.setScalar(1.12); B.spine.rotation.x=Math.sin(t*2.1)*.015;
-  const w=(performance.now()-wave)/1000; if(w<1.6){ const q=Math.sin(w/1.6*Math.PI); B.armR.rotation.z=.3-1.25*q; B.foreR.rotation.z=.12-(.3+.3*Math.sin(w*14))*q; } }
+function build(){ LOOK.gen=()=>look(R); forget('gen'); if(rig){scene.remove(rig.root);rig.dispose();} rig=new Plush('gen',tex,{}); rig.boardG.visible=false; rig.kr.visible=false; rig.yaw=0; scene.add(rig.root); frameIt(); }
+let anim='idle',phase=0,playing=true;
+const posed=()=>{ pose(rig,anim,phase); };
 function frameIt(){ const tall=R.ears==='bunny'?.26:R.ears==='moth'||R.ears==='fox'?.14:.06; const half=.95+tall/2,asp=cam.aspect; const d=Math.max(half,.78/asp)/Math.tan(15*Math.PI/180); cam.position.set(0,.98+tall/2,d); cam.lookAt(0,.84+tall/2,0); }
 function size(){ const b=$('#stage').getBoundingClientRect(); renderer.setSize(b.width,b.height,false); cam.aspect=b.width/b.height; cam.updateProjectionMatrix(); if(rig)frameIt(); }
-function draw(t){ if(!rig)return; pose(t); rig.root.rotation.y=yaw; renderer.render(scene,cam); }
-let last=0; renderer.setAnimationLoop(ms=>{ const dt=Math.min(.05,(ms-last)/1000); last=ms; if(spin&&!drag)yaw+=dt*.35; draw(ms/1000); });
+function draw(){ if(!rig)return; rig.root.rotation.y=0; posed(); rig.root.rotation.y=yaw; renderer.render(scene,cam); }
+let last=0; renderer.setAnimationLoop(ms=>{ const dt=Math.min(.05,(ms-last)/1000); last=ms; if(busy)return; if(spin&&!drag)yaw+=dt*.35; if(playing){ const A=ANIMS[anim]; phase+=dt/A.len; if(phase>=1){ if(A.loop||phase>=1.6)phase=0; } $('#scrub').value=Math.min(1,phase); } if(wave&&performance.now()>wave){wave=0;setAnim('idle');} draw(); fallback(); });
 canvas.onpointerdown=ev=>{drag={x:ev.clientX,y:yaw,m:0};canvas.setPointerCapture(ev.pointerId);};
 canvas.onpointermove=ev=>{if(drag){const dx=ev.clientX-drag.x;drag.m=Math.max(drag.m,Math.abs(dx));yaw=drag.y+dx*.01;}};
-canvas.onpointerup=()=>{if(drag&&drag.m<5)wave=performance.now();else spin=false;drag=null;$('#spin').textContent=spin?'Stop turning':'Turn around';};
+canvas.onpointerup=()=>{if(drag&&drag.m<5){setAnim('wave');wave=performance.now()+1600;}else spin=false;drag=null;$('#spin').textContent=spin?'Stop turning':'Turn around';};
 
 // ---- the controls
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))), dec=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
@@ -131,7 +140,7 @@ $('#recolor').onclick=()=>{ const p=()=>CLOTH[Math.random()*CLOTH.length|0]; Obj
 $('#spin').onclick=()=>{spin=!spin;$('#spin').textContent=spin?'Stop turning':'Turn around';};
 const save=(url,name)=>{const a=document.createElement('a');a.href=url;a.download=name;a.click();};
 const file=()=>(R.name.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'plush');
-function snap(){ draw(performance.now()/1000); const c2=document.createElement('canvas'); c2.width=canvas.width;c2.height=canvas.height; const x=c2.getContext('2d'); x.drawImage(canvas,0,0); return c2; }
+function snap(){ draw(); const c2=document.createElement('canvas'); c2.width=canvas.width;c2.height=canvas.height; const x=c2.getContext('2d'); x.drawImage(canvas,0,0); return c2; }
 $('#png').onclick=()=>save(snap().toDataURL('image/png'),file()+'.png');
 $('#json').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({recipe:R,look:look(R)},null,1)],{type:'application/json'}));save(u,file()+'.json');setTimeout(()=>URL.revokeObjectURL(u),2000);};
 // the toy box: kept in this browser
@@ -142,4 +151,31 @@ $('#keep').onclick=()=>{ const s=snap(),t=document.createElement('canvas'); t.wi
 new ResizeObserver(size).observe($('#stage')); size(); shelf();
 let start=null; try{if(location.hash.length>1)start=valid(dec(location.hash.slice(1)));}catch(_){}
 start?set(start):sew();
-window.gen={sew,set,roll,halt:()=>renderer.setAnimationLoop(null),draw:(y)=>{spin=false;yaw=y;draw(1);},get R(){return R;}};
+// ---- animation controls
+for(const [id,A] of Object.entries(ANIMS))$('#anim').add(new Option(A.n,id));
+function setAnim(id){ anim=id; phase=0; playing=true; $('#anim').value=id; $('#play').textContent='Pause'; }
+$('#anim').onchange=ev=>{wave=0;setAnim(ev.target.value);};
+$('#play').onclick=()=>{playing=!playing;wave=0;$('#play').textContent=playing?'Pause':'Play';};
+$('#scrub').oninput=ev=>{playing=false;wave=0;phase=+ev.target.value;$('#play').textContent='Play';draw();};
+// ---- exports
+const blob=(data,type='application/octet-stream')=>data instanceof Blob?data:new Blob([data],{type});
+const send=(data,name,type)=>{const u=URL.createObjectURL(blob(data,type));save(u,name);setTimeout(()=>URL.revokeObjectURL(u),30000);};
+const wait=()=>new Promise(r=>setTimeout(r,0));
+const safe=()=>file().replace(/ /g,'_');
+// pictures are taken on a square sheet of their own size, then everything is put back
+async function job(label,fn){ if(busy||!rig)return; busy=true; const was={anim,phase,yaw}; const all=[...document.querySelectorAll('button,select,input')]; all.forEach(x=>x.disabled=true); const say=t=>{$('#status').textContent=t;};
+  try{ say(label+'…'); await wait(); await fn(say); say(label+': saved to your downloads.'); }catch(err){ console.error(err); say(label+' failed: '+err.message); }
+  finally{ ({anim,phase,yaw}=was); all.forEach(x=>x.disabled=false); size(); busy=false; draw(); } }
+const still=(id,p)=>{ anim=id; phase=p; rig.root.rotation.y=0; posed(); };
+const poses=()=>{ const n=+$('#count').value,ids=$('#which').value==='all'?Object.keys(ANIMS):[anim]; return ids.flatMap(id=>Array.from({length:n},(_,i)=>({id,p:ANIMS[id].loop?i/n:(n>1?i/(n-1):1),tag:id+'_'+String(i+1).padStart(2,'0')}))); };
+const VIEWS=[['front',0],['angle',-.65],['side',-Math.PI/2],['back',Math.PI]];
+$('#glb').onclick=()=>job('Godot model',async()=>send(await X.riggedGLB(rig),safe()+'.glb','model/gltf-binary'));
+$('#objone').onclick=()=>job('OBJ of this pose',async()=>{ still(anim,phase); const n=safe()+'_'+anim,o=X.obj(X.bake(rig),n); send(X.zip([[n+'.obj',o.obj],[n+'.mtl',o.mtl]]),n+'_obj.zip'); });
+$('#jpgs').onclick=()=>job('Pose pictures',async say=>{ const list=poses(),files=[],back=document.createElement('canvas'); back.width=back.height=1024; const x=back.getContext('2d'); const pr=renderer.getPixelRatio(); renderer.setPixelRatio(1);
+  try{ renderer.setSize(1024,1024,false); cam.aspect=1; cam.position.set(0,1.05,5.6); cam.lookAt(0,.86,0); cam.updateProjectionMatrix();
+    for(const [i,q] of list.entries()){ for(const [v,ang] of VIEWS){ still(q.id,q.p); rig.root.rotation.y=ang; renderer.render(scene,cam); const g=x.createRadialGradient(512,380,60,512,512,760); g.addColorStop(0,'#fff8ea'); g.addColorStop(1,'#e3c9a3'); x.fillStyle=g; x.fillRect(0,0,1024,1024); x.drawImage(canvas,0,0); const b=await new Promise(r=>back.toBlob(r,'image/jpeg',.92)); files.push([q.id+'/'+q.tag+'_'+v+'.jpg',new Uint8Array(await b.arrayBuffer())]); } say('Pose pictures: '+(i+1)+' of '+list.length+' poses'); await wait(); }
+  } finally { renderer.setPixelRatio(pr); }
+  send(X.zip(files),safe()+'_pictures.zip'); });
+$('#models').onclick=()=>job('Pose models',async say=>{ const list=poses(),files=[]; for(const [i,q] of list.entries()){ still(q.id,q.p); const g=X.bake(rig),n=q.tag,o=X.obj(g,n); files.push([q.id+'/'+n+'.obj',o.obj],[q.id+'/'+n+'.mtl',o.mtl],[q.id+'/'+n+'.glb',await X.posedGLB(g)]); say('Pose models: '+(i+1)+' of '+list.length); await wait(); }
+  send(X.zip(files),safe()+'_pose_models.zip'); });
+window.gen={X,still,bake:()=>X.bake(rig),get rig(){return rig;},ANIMS,setAnim,sew,set,roll,halt:()=>renderer.setAnimationLoop(null),draw:(y)=>{spin=false;yaw=y;draw();},get R(){return R;}};

@@ -26,6 +26,6 @@ Produced by Jack Orville Rose Jr
 
 **Open:** https://jorj1989f.github.io/JORJ1989F26/games/plush-generator/
 
-Sew your own plush in the style of the Seamrippers cast: mix ears, faces, tails, colors, fur and clothes, keep them in a toy box, and save a picture or recipe. `src/build.sh` rebuilds the page (needs esbuild and Python).
+Sew your own plush in the style of the Seamrippers cast: mix ears, faces, tails, colors, fur and clothes, keep them in a toy box, and save a picture or recipe. Play ten animations and export them: a rigged `.glb` for Godot, `.obj` models, `.jpg` pictures of every pose, and each pose as its own model. `src/build.sh` rebuilds the page (needs esbuild and Python).
 
 Produced by Jack Orville Rose Jr
