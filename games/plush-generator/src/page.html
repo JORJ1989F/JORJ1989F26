@@ -31,7 +31,7 @@ section{padding:0 18px 30px;max-width:1180px;margin:auto}#box{display:flex;flex-
 <noscript><p style="text-align:center">This page needs JavaScript.</p></noscript>
 <script>
 /* if anything goes wrong, say so on the page instead of leaving it blank */
-function oops(t){var o=document.getElementById('oops');o.hidden=false;o.textContent='Something went wrong: '+t+' (please send this line to whoever made the page)';document.getElementById('busy').hidden=true;}
+var told=false;function oops(t,plain){var o=document.getElementById('oops');if(told)return;told=!!plain;o.hidden=false;o.textContent=plain?t:'Something went wrong: '+t+' (please send this line to whoever made the page)';document.getElementById('busy').hidden=true;}
 addEventListener('error',function(e){oops(e.message||'a file did not load');});
 addEventListener('unhandledrejection',function(e){oops(String(e.reason));});
 </script>

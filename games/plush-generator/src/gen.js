@@ -99,8 +99,9 @@ function look(o){ const [,m,l,d]=PALS[o.pal]||PALS[0]; const C={m,l,d,p:'#e6a9a4
 // ---- the stage
 const canvas=$('#view'); let busy=false;
 let renderer;
-try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true}); }
-catch(err){ oops('this browser could not start 3D graphics (WebGL). Turn on hardware acceleration, or try another browser.'); throw err; }
+// ask for the best first, then for less, before giving up
+for(const antialias of [true,false]){ try{ renderer=new THREE.WebGLRenderer({canvas,antialias,alpha:true,preserveDrawingBuffer:true}); break; }catch(err){ console.warn(err); } }
+if(!renderer){ oops('Your browser would not start 3D graphics (WebGL). Close every tab and reopen the browser. If it still happens, open the browser settings, search for "graphics acceleration", turn it on and restart.',true); throw new Error('no WebGL'); }
 // a graphics chip that cannot draw the strand fur still gets a smooth plush
 let smooth=false; renderer.debug.onShaderError=()=>{ smooth=true; };
 function fallback(){ if(!smooth||!rig)return; rig.fur.visible=false; rig.sh.material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}); }
