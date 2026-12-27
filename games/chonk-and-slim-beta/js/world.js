@@ -44,7 +44,7 @@ const LAYERS = [[[.45, .55, 0, 0], [0, 1, 0, 0]], [[.25, .75, 0, 0], [.1, .9, 0,
 export class World {
   constructor(scene) {
     this.scene = scene; this.chunks = []; this.L = 40; this.tod = 0;
-    this.sun = new THREE.DirectionalLight('#fff', 3); this.sun.castShadow = true; Object.assign(this.sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 120 }); this.sun.shadow.bias = -.0006; this.sun.shadow.normalBias = .05; this.sun.shadow.mapSize.set(2048, 2048); scene.add(this.sun, this.sun.target);
+    this.sun = new THREE.DirectionalLight('#fff', 3); this.sun.castShadow = true; Object.assign(this.sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 120 }); this.sun.shadow.bias = -.0006; this.sun.shadow.normalBias = .05; this.sun.shadow.mapSize.set(1024, 1024); scene.add(this.sun, this.sun.target);
     this.fogNear = 26; this.fogFar = 140; this.hemi = new THREE.HemisphereLight('#fff', '#777', 1); scene.add(this.hemi); scene.fog = new THREE.Fog('#fff', 40, 190); this.fogScale = 1;
     this.groundMat = groundMat(windTime);
     this.makeSky(); this.mats = { tree: leafMat(windTime, .022), leaf: leafMat(windTime, .16), solid: solidMat(), leaf2: plantMat(.14) };
