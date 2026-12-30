@@ -1,5 +1,9 @@
 # Chonk & Slim vs. the Baddies Beta
 
+## December 30, 2026: one copy of each game
+
+Chonk & Slim vs. the Baddies Beta was removed from this repo because it was a duplicate. The same game is in [JORJ1989F10](https://github.com/JORJ1989F/JORJ1989F10), and the library opens it from there.
+
 **Play:** https://jorj1989f.github.io/JORJ1989F26/games/chonk-and-slim-beta/
 
 A rebuilt Beta (version 0.9) of *Chonk & Slim vs. the Baddies*. The original game is unchanged, in JORJ1989F05.
